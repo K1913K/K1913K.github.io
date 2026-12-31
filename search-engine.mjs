@@ -76,7 +76,7 @@ export function buildSearchIndex(content) {
   }
 
   for (const item of p.original_records) {
-    const plain = item.blocks?.find((block) => block.voice === 'author_explanation')?.text || '';
+    const plain = item.plain || '';
     docs.push({
       id: item.paragraph_id, type: 'paragraph', title: item.title, subtitle: item.paragraph_id, url: `#/chapter/${item.paragraph_id.slice(0, 5)}?p=${item.paragraph_id}`,
       fields: [textField('原文', item.reading_text, 72), textField('白话', plain, 49)], lexicon: []

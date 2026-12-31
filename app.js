@@ -1,4 +1,4 @@
-import { searchContent, groupSearchByType } from './search-engine.mjs';
+import { searchContent, groupSearchByType } from './search-engine.mjs?v=l1.0.1';
 
 const app = document.querySelector('#app');
 const toastEl = document.querySelector('#toast');
@@ -92,14 +92,14 @@ function shell(inner, active) {
   const version = state.content?.label || '';
   const nav = [['shelves', '#/scenarios', '困境'], ['chapters', '#/chapters', '原典'], ['search', '#/search', '随查'], ['labs', '#/simulations', '推演'], ['exercises', '#/exercises', '练习']];
   return `<header class="site-header"><div class="header-inner">
-    <a class="brand" href="#/" aria-label="遇事不慌首页"><span class="brand-seal" aria-hidden="true">孙</span><span class="brand-copy"><strong>遇事不慌</strong><small>孙子兵法 · 第一册</small></span></a>
+    <a class="brand" href="#/" aria-label="遇事不慌首页"><span class="brand-seal" aria-hidden="true">孙子<br>兵法</span><span class="brand-copy"><strong>遇事不慌</strong><small>孙子兵法 · 第一册</small></span></a>
     <nav class="main-nav" aria-label="主要导航">${nav.map(([id, href, label]) => `<a data-nav="${id}" href="${href}"${active === id ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav>
     <div class="header-tools" aria-label="阅读工具"><button type="button" class="tool-btn tool-font" data-action="font-dec" aria-label="调小字号" title="调小字号">A−</button><button type="button" class="tool-btn tool-font" data-action="font-inc" aria-label="调大字号" title="调大字号">A＋</button><a class="tool-btn tool-label" href="#/favorites" aria-label="我的收藏" title="我的收藏">收藏</a><a class="tool-btn tool-label" href="#/history" aria-label="阅读记录" title="阅读记录">记录</a></div>
   </div></header><main id="main-content" tabindex="-1">${inner}</main>${footer(version)}`;
 }
 
 function footer(version) {
-    return `<footer class="site-footer"><div class="footer-inner"><div class="footer-brand"><span class="brand-seal" aria-hidden="true">孙</span><div><strong>遇事不慌 · 孙子兵法</strong><p>有事随查，平时观读，拿不准时把条件走一遍。原文只作准确引用，白话、解释与建议分层呈现。</p></div></div><div class="footer-col"><h3>使用</h3><a href="#/scenarios">六类十八境</a><a href="#/chapters">十三篇原典</a><a href="#/simulations">三组互动推演</a><a href="#/exercises">多路径练习</a></div><div class="footer-col"><h3>本册与数据</h3><a href="#/favorites">我的收藏</a><a href="#/history">阅读记录</a><a href="#/about">版本与边界</a></div></div><div class="footer-bottom"><span>轻量在线学习版 L1.0 · 内容快照 ${esc(version)}｜无需登录，直接阅读、随查与练习</span><span>收藏、记录、字号与学习选择只存当前浏览器，不上传</span></div></footer>`;
+    return `<footer class="site-footer"><div class="footer-inner"><div class="footer-brand"><span class="brand-seal" aria-hidden="true">孙子<br>兵法</span><div><strong>遇事不慌 · 孙子兵法</strong><p>有事随查，平时观读，拿不准时把条件走一遍。原文只作准确引用，白话、解释与建议分层呈现。</p></div></div><div class="footer-col"><h3>使用</h3><a href="#/scenarios">六类十八境</a><a href="#/chapters">十三篇原典</a><a href="#/simulations">三组互动推演</a><a href="#/exercises">多路径练习</a></div><div class="footer-col"><h3>本册与数据</h3><a href="#/favorites">我的收藏</a><a href="#/history">阅读记录</a><a href="#/about">版本与边界</a></div></div><div class="footer-bottom"><span>轻量在线学习版 L1.0 · 内容快照 ${esc(version)}｜无需登录，直接阅读、随查与练习</span><span>收藏、记录、字号与学习选择只存当前浏览器，不上传</span></div></footer>`;
 }
 
 function render({ keepScroll = false } = {}) {
@@ -109,7 +109,7 @@ function render({ keepScroll = false } = {}) {
   const view = routeView(state.route);
   app.innerHTML = shell(view.html, view.active || routeActive(state.route));
   document.documentElement.style.setProperty('--reading-size', `${state.fontSize}px`);
-  document.title = view.title ? `${view.title}｜遇事不慌·孙子兵法` : '遇事不慌 · 孙子兵法';
+  document.title = view.title ? `${view.title}｜孙子兵法·遇事不慌` : '孙子兵法 · 遇事不慌';
   if (keepScroll) window.scrollTo(0, y);
   else if (view.focusId) requestAnimationFrame(() => { const target = document.getElementById(view.focusId); if (target) target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
   else window.scrollTo(0, 0);
@@ -608,7 +608,7 @@ function setContent(content) {
   const positions = new Map();
   for (const chapter of content.package.chapters) for (const para of chapter.paragraphs) positions.set(para.paragraph_id, { chapterTitle: chapter.title, paragraphNo: para.paragraph_no });
   state.originals = new Map(content.package.original_records.map((record) => {
-    const plain = record.blocks?.find((block) => block.voice === 'author_explanation')?.text || '';
+    const plain = record.plain || '';
     const position = positions.get(record.paragraph_id);
     return [record.paragraph_id, { label: `${position?.chapterTitle || record.title}·第${position?.paragraphNo || '?'}段`, plain, record }];
   }));
@@ -645,19 +645,37 @@ async function checkForUpdate() {
 }
 
 function showLoadFailure() {
-  app.innerHTML = `<div class="boot-screen"><div class="boot-mark" aria-hidden="true">孙</div><h1 style="font-family:var(--serif)">暂时打不开册页</h1><p style="max-width:30em;text-align:center">请检查网络后重试。首次打开需要联网；成功载入一次后，浏览器会保存离线阅读所需的内容。</p><button type="button" class="btn btn-primary" data-action="reload-app">重新载入</button></div>`;
+  app.innerHTML = `<div class="boot-screen"><div class="boot-mark" aria-hidden="true">孙子<br>兵法</div><h1 style="font-family:var(--serif)">暂时打不开册页</h1><p style="max-width:30em;text-align:center">请检查网络后重试。首次打开需要联网；成功载入一次后，浏览器会保存离线阅读所需的内容。</p><button type="button" class="btn btn-primary" data-action="reload-app">重新载入</button></div>`;
 }
+
+const LITE_CACHE_RELEASE = 'l1.0.1';
+const LITE_DATA_CACHE = 'sunzi-lite-data-' + LITE_CACHE_RELEASE;
 
 async function init() {
   try {
     const response = await fetch('./data/content.json', { cache: 'no-store' });
+    const responseForCache = response.clone();
     const content = await response.json();
     if (!response.ok || !content.package) throw new Error(content.error || 'load failed');
     setContent(content);
     recordVisit();
     render();
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(() => {});
-  } catch (error) { console.error(error); showLoadFailure(); }
+    window.__sunziBootCleanup?.();
+    if ('caches' in window) {
+      try {
+        const cache = await caches.open(LITE_DATA_CACHE);
+        await cache.put(new URL('./data/content.json', location.href).href, responseForCache);
+      } catch { /* 浏览器禁用缓存时仍可在线学习。 */ }
+    }
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
+    }
+  } catch (error) {
+    console.error(error);
+    const status = document.getElementById('boot-progress');
+    if (status) status.textContent = '完整内容暂时没有载入，请检查网络后刷新；当前页的公开介绍仍可阅读。';
+    else showLoadFailure();
+  }
 }
 
 init();
