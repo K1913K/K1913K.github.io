@@ -13,8 +13,8 @@ function textField(name, value, weight) {
 }
 
 function curatedFields(entry) {
-  const terms = (entry?.terms || []).map((text, index) => ({ name: '人工检索词', text, normalized: normalizeText(text), weight: 124, curated: true, index }));
-  const tags = (entry?.tags || []).map((text, index) => ({ name: '人工标签', text, normalized: normalizeText(text), weight: 78, curated: true, tag: true, index }));
+  const terms = (entry?.terms || []).map((text, index) => ({ name: '相关说法', text, normalized: normalizeText(text), weight: 124, curated: true, index }));
+  const tags = (entry?.tags || []).map((text, index) => ({ name: '主题', text, normalized: normalizeText(text), weight: 78, curated: true, tag: true, index }));
   return [...terms, ...tags];
 }
 
@@ -96,7 +96,7 @@ function evaluatePolicy(search, normalized) {
   if (policies.safetyReferral && hasAny(policies.safetyReferral.terms)) return { mode: 'safety', ...policies.safetyReferral };
   if (policies.boundaryOnly && hasAny(policies.boundaryOnly.terms)) return { mode: 'boundary-only', ...policies.boundaryOnly };
   if (policies.outOfScope && hasAny(policies.outOfScope.terms)) return { mode: 'out-of-scope', ...policies.outOfScope };
-  for (const entry of policies.unmapped || []) if (hasAny(entry.terms)) return { mode: 'unmapped', title: '这个处境暂未纳入首版', message: entry.message };
+  for (const entry of policies.unmapped || []) if (hasAny(entry.terms)) return { mode: 'unmapped', title: '这个处境暂未单列', message: entry.message };
   if (policies.boundaryWithResults && hasAny(policies.boundaryWithResults.terms)) return { mode: 'boundary-with-results', ...policies.boundaryWithResults };
   return null;
 }
@@ -110,14 +110,14 @@ function scoreDoc(doc, normalized) {
     if (!field.normalized) continue;
     if (normalized === field.normalized) {
       score += field.weight + 26;
-      if (field.curated) addReason(field.tag ? `标签：${field.text}` : `词典：${field.text}`);
+      if (field.curated) addReason(field.tag ? `主题：${field.text}` : `相关说法：${field.text}`);
       else if ([ '标题', '术语', '篇名' ].includes(field.name)) addReason(`${field.name}精确命中`);
     } else if (field.curated && field.normalized.length >= 2 && normalized.includes(field.normalized)) {
       score += field.weight + Math.min(field.normalized.length * 3, 24);
-      addReason(field.tag ? `标签：${field.text}` : `词典：${field.text}`);
+      addReason(field.tag ? `主题：${field.text}` : `相关说法：${field.text}`);
     } else if (field.curated && normalized.length >= 2 && field.normalized.includes(normalized)) {
       score += field.weight - 16 + Math.min(normalized.length * 2, 14);
-      addReason(field.tag ? `标签：${field.text}` : `词典：${field.text}`);
+      addReason(field.tag ? `主题：${field.text}` : `相关说法：${field.text}`);
     } else if (!field.curated && normalized.length >= 2 && field.normalized.includes(normalized)) {
       score += field.weight + Math.min(normalized.length, 12);
       addReason(`${field.name}命中“${field.text.slice(0, 18)}”`);
@@ -165,7 +165,7 @@ export function searchContent(content, rawQuery, options = {}) {
   if (!results.length) {
     // A caution such as “兵法不保证必胜、翻盘” must still appear when no content entry happens to match.
     if (policy?.mode === 'boundary-with-results') return { query, normalized, mode: 'boundary-only', policy, results: [], suggestions, total: 0 };
-    return { query, normalized, mode: 'empty', policy: { mode: 'empty', title: '这次没有可靠命中', message: '没有找到对应的处境。可以换一个更具体的动作或原话，也可以从下面几境继续找；本版只按人工词表匹配，不猜词。' }, results: [], suggestions, total: 0 };
+    return { query, normalized, mode: 'empty', policy: { mode: 'empty', title: '暂时没有找到合适的相关内容', message: '可以换一个更具体的动作、对方说过的话，或你正卡住的那一步；也可以从下面几个相近处境继续找。' }, results: [], suggestions, total: 0 };
   }
   return { query, normalized, mode: policy ? policy.mode : 'results', policy: policy || null, results, suggestions, total: results.length };
 }

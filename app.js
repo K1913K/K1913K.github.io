@@ -1,4 +1,4 @@
-import { searchContent, groupSearchByType } from './search-engine.mjs?v=l1.0.2';
+import { searchContent, groupSearchByType } from './search-engine.mjs?v=l1.0.3';
 
 const app = document.querySelector('#app');
 const toastEl = document.querySelector('#toast');
@@ -18,7 +18,7 @@ const state = {
   favorites: readStored(KEYS.favorites, []), history: readStored(KEYS.history, []),
   simRuns: readStored(KEYS.sims, {}), exercisePicks: readStored(KEYS.exercises, {}),
   fontSize: Math.max(17, Math.min(23, Number(readStored(KEYS.font, 19)) || 19)),
-  detectedRelease: null, replayQuery: ''
+  replayQuery: ''
 };
 
 function readStored(key, fallback) { try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; } }
@@ -99,7 +99,7 @@ function shell(inner, active) {
 }
 
 function footer(version) {
-    return `<footer class="site-footer"><div class="footer-inner"><div class="footer-brand"><span class="brand-seal" aria-hidden="true">孙子<br>兵法</span><div><strong>遇事不慌 · 孙子兵法</strong><p>有事随查，平时观读，拿不准时把条件走一遍。原文只作准确引用，白话、解释与建议分层呈现。</p></div></div><div class="footer-col"><h3>使用</h3><a href="#/scenarios">六类十八境</a><a href="#/chapters">十三篇原典</a><a href="#/simulations">三组互动推演</a><a href="#/exercises">多路径练习</a></div><div class="footer-col"><h3>本册与数据</h3><a href="#/favorites">我的收藏</a><a href="#/history">阅读记录</a><a href="#/about">版本与边界</a></div></div><div class="footer-bottom"><span>轻量在线学习版 L1.0 · 内容快照 ${esc(version)}｜无需登录，直接阅读、随查与练习</span><span>收藏、记录、字号与学习选择只存当前浏览器，不上传</span></div></footer>`;
+    return `<footer class="site-footer"><div class="footer-inner"><div class="footer-brand"><span class="brand-seal" aria-hidden="true">孙子<br>兵法</span><div><strong>遇事不慌 · 孙子兵法</strong><p>有事随查，平时观读，拿不准时把条件走一遍。原文只作准确引用，白话、解释与建议分层呈现。</p></div></div><div class="footer-col"><h3>使用</h3><a href="#/scenarios">六类十八境</a><a href="#/chapters">十三篇原典</a><a href="#/simulations">三组互动推演</a><a href="#/exercises">多路径练习</a></div><div class="footer-col"><h3>本册与数据</h3><a href="#/favorites">我的收藏</a><a href="#/history">阅读记录</a><a href="#/about">版本与边界</a></div></div><div class="footer-bottom"><span>孙子兵法 · 遇事不慌｜无需登录，直接阅读、随查与练习</span><span>收藏、记录、字号与学习选择只存当前浏览器，不上传</span></div></footer>`;
 }
 
 function render({ keepScroll = false } = {}) {
@@ -143,7 +143,7 @@ function routeView(route) {
   if (head === 'favorites') return viewFavorites();
   if (head === 'history') return viewHistory();
   if (head === 'about') return viewAbout();
-  return { title: '页面不存在', html: `<div class="page narrow"><div class="empty-state"><h1>这一页不在册中</h1><p>链接可能写错了，或维护台更新后内容位置发生了变化。</p><a class="btn btn-primary" href="#/">回到首页</a></div></div>` };
+  return { title: '页面不存在', html: `<div class="page narrow"><div class="empty-state"><h1>这一页不在册中</h1><p>链接可能不完整，或内容位置已经有了调整。可以回到首页继续查找。</p><a class="btn btn-primary" href="#/">回到首页</a></div></div>` };
 }
 function decodeParam(value) { try { return decodeURIComponent(value); } catch { return value; } }
 
@@ -155,16 +155,16 @@ function viewHome() {
   const examples = ['已经投了很久，不甘心停', '被当众骂', '预算只够保两条', '对手突然松口'];
   const featured = ['KJ-F1', 'KJ-A1', 'KJ-E1'].map((key) => p.dilemmas.find((item) => item.id === key)).filter(Boolean);
   const paths = [
-    ['查', '遇事随查', '用你此刻的说法找相近处境；看它命中了哪些人工词，再决定要不要读下去。', '#/search', 'data-glyph="查"'],
+    ['查', '遇事随查', '用你此刻的说法找相近处境；看看有哪几条路可走，再决定要不要读下去。', '#/search', 'data-glyph="查"'],
     ['读', '回到原典', '十三篇原文与项目白话同号对照；从任一场景进来，段落会被标出，也能原路返回。', '#/chapters', 'data-glyph="读"'],
     ['练', '把条件走一遍', '推演只用明示规则与初值；练习同时保留三条路径，新证据出现时可以改判。', '#/simulations', 'data-glyph="练"']
   ];
   return { active: '', html: `<section class="hero"><div class="hero-inner"><div class="hero-copy">
-      <p class="hero-kicker">第一册 · 孙子兵法 · ${esc(state.content.label)}</p><h1 class="display-title">遇事不慌</h1>
+      <p class="hero-kicker">第一册 · 孙子兵法</p><h1 class="display-title">遇事不慌</h1>
       <p class="hero-sub">把此刻的难处说具体一点。先找到相近的处境，再回原典看条件、代价与边界。</p>
       <form class="hero-search" data-search-form role="search"><label class="sr-only" for="hero-q">描述你此刻的处境</label><input id="hero-q" name="q" type="search" autocomplete="off" maxlength="120" placeholder="比如：已经投了很久，不甘心停"><button class="btn btn-primary" type="submit">查找这一步</button></form>
       <div class="hero-examples"><span>试着这样查</span>${examples.map((q) => `<button type="button" data-search-example="${esc(q)}">${esc(q)}</button>`).join('')}</div>
-      <ul class="hero-facts" aria-label="首版内容规模"><li><strong>${c.chapters}</strong><span>篇锁定原文</span></li><li><strong>${c.dilemmas}</strong><span>个具体处境</span></li><li><strong>${c.simulations}</strong><span>组可复原推演</span></li><li><strong>${c.exercises}</strong><span>个多路径练习</span></li></ul>
+      <ul class="hero-facts" aria-label="本册内容规模"><li><strong>${c.chapters}</strong><span>篇原文与白话</span></li><li><strong>${c.dilemmas}</strong><span>个具体处境</span></li><li><strong>${c.simulations}</strong><span>组条件推演</span></li><li><strong>${c.exercises}</strong><span>个多路径练习</span></li></ul>
     </div><div class="hero-leaf" aria-label="今日读一页"><div class="leaf-sheet"><div class="leaf-seal" aria-hidden="true">先胜<br>后战</div><div class="leaf-label"><span>今日一页</span><span>军形篇 · ${esc(quoteRecord?.paragraph_id || '')}</span></div><blockquote class="leaf-quote" style="margin-left:0"><span>胜兵先胜而后求战，</span><span>败兵先战而后求胜。</span></blockquote><div class="leaf-source"><span>原文只作准确引用；解释与建议另分层。</span><a href="${anchorHref('SZ-04-04', '')}">读原文与白话 →</a></div></div></div>
     </div></section>
     <section class="home-section section" aria-labelledby="paths-title"><div class="section-heading"><div><p class="eyebrow">三条使用路径</p><h2 class="section-title" id="paths-title">从你现在的需要开始</h2></div></div><div class="path-grid">${paths.map(([index, title, text, href, attr], i) => `<article class="card path-card" ${attr}><span class="path-index">0${i + 1} / ${index}</span><h3>${title}</h3><p>${text}</p><a class="text-link" href="${href}">${i === 0 ? '去查一个处境' : i === 1 ? '展开十三篇' : '先走一遍推演'}</a></article>`).join('')}</div></section>
@@ -212,7 +212,7 @@ function policyView(result, suggestions) {
   const policy = result.policy || {};
   const tone = ['crisis', 'safety'].includes(mode) ? 'crisis' : mode === 'support' ? 'support' : ['boundary-only', 'boundary-with-results', 'out-of-scope'].includes(mode) ? 'boundary' : 'calm';
   const badge = { crisis: '安全优先', safety: '人身安全优先', support: '先照顾感受', 'boundary-only': '价值边界', 'boundary-with-results': '边界提醒', 'out-of-scope': '范围说明', unmapped: '诚实说明', generic: '请再具体一点', empty: '无结果说明' }[mode] || '检索说明';
-  let title = policy.title || (mode === 'empty' ? '没有可靠命中' : '暂时没有合适的兵法内容');
+  let title = policy.title || (mode === 'empty' ? '暂时没有找到合适的相关内容' : '暂时没有找到合适的内容');
   let message = policy.message || '';
   let suggestionsHtml = '';
   if (['boundary-only', 'boundary-with-results', 'out-of-scope', 'unmapped', 'generic'].includes(mode) && result.suggestions?.length) {
@@ -228,16 +228,16 @@ function viewSearch(query) {
   const groupNames = { scenario: '困境', concept: '概念对照', simulation: '互动推演', exercise: '多路径练习', reading: '重点精读', chapter: '原典篇章', paragraph: '原文与白话' };
   let body = '';
   if (result.mode === 'idle') {
-    body = `<div class="empty-state"><h2>把处境说得具体一点</h2><p>可以写一个动作、一句别人说的话，或你正卡住的那一步。首版只按人工词表、标签和原文精确匹配，不猜词，也不假装读心。</p></div>`;
+    body = `<div class="empty-state"><h2>把处境说得具体一点</h2><p>可以写一个动作、一句别人说的话，或你正卡住的那一步。写得越具体，越容易找到相近的处境、可走的路径和原典依据。</p></div>`;
   } else if (['results', 'boundary-with-results'].includes(result.mode)) {
     const policyBanner = result.mode === 'boundary-with-results' ? policyView(result, []) : '';
-    body = `${policyBanner}<div class="search-summary"><strong>“${esc(result.query)}”</strong><span>找到 ${result.total} 条可用入口</span></div>${order.filter((type) => grouped[type]?.length).map((type) => `<section class="result-group"><h2>${groupNames[type]}</h2><div class="result-list">${grouped[type].map((item) => `<a class="card card-link result-card" href="${item.url}"><h3><span class="result-kind">${esc(item.kindLabel)}</span>${esc(item.title)}</h3><span class="result-arrow" aria-hidden="true">→</span><p>${esc(item.subtitle)}</p>${item.contextNote ? `<div class="note">${esc(item.contextNote)}</div>` : ''}${item.reasons?.length ? `<div class="match-reasons">${item.reasons.map((reason) => `<span class="match-reason">${esc(reason)}</span>`).join('')}</div>` : ''}</a>`).join('')}</div></section>`).join('')}`;
+    body = `${policyBanner}<div class="search-summary"><strong>“${esc(result.query)}”</strong><span>找到 ${result.total} 条相关内容</span></div>${order.filter((type) => grouped[type]?.length).map((type) => `<section class="result-group"><h2>${groupNames[type]}</h2><div class="result-list">${grouped[type].map((item) => `<a class="card card-link result-card" href="${item.url}"><h3><span class="result-kind">${esc(item.kindLabel)}</span>${esc(item.title)}</h3><span class="result-arrow" aria-hidden="true">→</span><p>${esc(item.subtitle)}</p>${item.contextNote ? `<div class="note">${esc(item.contextNote)}</div>` : ''}${item.reasons?.length ? `<div class="match-reasons">${item.reasons.map((reason) => `<span class="match-reason">${esc(reason)}</span>`).join('')}</div>` : ''}</a>`).join('')}</div></section>`).join('')}`;
   } else if (result.mode === 'empty') {
     body = `${policyView(result, [])}<section class="suggestion-block"><h2>或者从这些相关处境继续找</h2>${suggestionCards(result.suggestions)}</section>`;
   } else {
     body = policyView(result, []);
   }
-  return { active: 'search', title: '遇事随查', html: `<div class="page"><header class="page-head search-page-head"><p class="eyebrow">人工词表 · 同义词召回 · 每条命中可解释</p><h1 class="page-title">遇事随查</h1><form class="search-box" data-search-form role="search"><label class="sr-only" for="search-q">输入此刻的处境</label><input id="search-q" name="q" type="search" autocomplete="off" maxlength="120" value="${esc(query)}" placeholder="比如：已经投了很久，不甘心停"><button class="btn btn-primary" type="submit">查找</button></form><p class="search-method">首版不调用大模型，不做拼音与自动纠错。命中来自人工整理的标签、规范词与口语变体；结果会标明为什么出现。</p></header>${body}</div>` };
+  return { active: 'search', title: '遇事随查', html: `<div class="page"><header class="page-head search-page-head"><p class="eyebrow">说出现下的难处 · 找到可走的路</p><h1 class="page-title">遇事随查</h1><form class="search-box" data-search-form role="search"><label class="sr-only" for="search-q">输入此刻的处境</label><input id="search-q" name="q" type="search" autocomplete="off" maxlength="120" value="${esc(query)}" placeholder="比如：已经投了很久，不甘心停"><button class="btn btn-primary" type="submit">查找</button></form><p class="search-method">可以写一句对方说过的话，也可以写你此刻卡住的那一步。每个结果都会告诉你它为什么相关，方便你判断是否值得继续读。</p></header>${body}</div>` };
 }
 
 // Scenario
@@ -266,7 +266,7 @@ function viewScenario(id) {
 }
 
 function missingView(title) {
-  return { title, html: `<div class="page narrow"><div class="empty-state"><h1>${esc(title)}</h1><p>这条链接可能来自旧版本，或记录编号已经调整。内容维护台保留历史快照，当前版本里找不到它。</p><a class="btn btn-primary" href="#/">回到首页</a></div></div>` };
+  return { title, html: `<div class="page narrow"><div class="empty-state"><h1>${esc(title)}</h1><p>这条链接暂时没有对应内容，可能是链接不完整或内容位置有了调整。</p><a class="btn btn-primary" href="#/">回到首页</a></div></div>` };
 }
 
 // Close reading
@@ -277,7 +277,7 @@ function viewReading(id) {
   return { title: item.title, html: `<article class="page narrow"><header class="article-header"><p class="eyebrow">重点精读 · ${esc(item.record_id)} · ${esc(item.anchors.join('、'))}</p><h1 class="article-title">${esc(item.title)}</h1><div class="article-header-actions">${favButton(key)}<a class="btn btn-quiet btn-small" href="${anchorHref(item.anchors[0], key)}">定位原典段落</a></div></header>
     <div class="article-section" style="margin-top:30px"><span class="voice-label">原文 · 逐字引用</span><blockquote class="reading-original">${esc(item.original_text)}<cite>${esc(item.anchors.join('、'))} · 点击下方“定位原典段落”可看上下文与白话</cite></blockquote></div>
     <section class="article-section"><div class="card explanation-block"><span class="voice-label plain">作者解释 · 读通</span><h2>这一段在说什么</h2><p>${esc(item.read)}</p></div><div class="card explanation-block"><span class="voice-label plain">作者解释 · 用稳</span><h2>可以迁移到哪里，哪里不能去</h2><p>${esc(item.use_stable)}</p></div></section>
-    <section class="article-section"><h2>原典定位</h2><p class="muted">原文、白话与内部审校信息只来自锁定底本；本页的“读通”“用稳”均是作者解释，不是孙子原话。</p>${anchorChips(item.anchors, key)}</section>
+    <section class="article-section"><h2>原典定位</h2><p class="muted">原文与白话依据锁定底本逐句对照；本页的“读通”“用稳”是编者解释，不是孙子原话。</p>${anchorChips(item.anchors, key)}</section>
     ${recordCards(item.return_to.map((ref) => (ref.startsWith('KJ-') ? `scenario:${ref}` : `exercise:${ref}`)), '读到这里，可以去处理一个具体处境')}
   </article>` };
 }
@@ -443,7 +443,7 @@ function viewHistory() {
 function viewAbout() {
   const p = state.content.package;
   const count = p.counts;
-  return { title: '版本与边界', html: `<div class="page narrow"><header class="page-head"><p class="eyebrow">轻量在线学习版 · 使用说明</p><h1 class="page-title">版本与边界</h1><p class="lede">遇事不慌把《孙子兵法》做成可随查、可观读、可练习的经典工具书。首版只做这一部，不合并《三十六计》。</p></header><div class="stat-grid"><div class="card stat-card"><strong>${count.chapters} 篇</strong><span>${count.original_paragraphs} 段锁定原文与白话</span></div><div class="card stat-card"><strong>${count.close_readings} 则</strong><span>逐字回链的重点精读</span></div><div class="card stat-card"><strong>${count.dilemmas} 境</strong><span>六类各三 · 每条三路径</span></div><div class="card stat-card"><strong>${count.simulations} 组</strong><span>${count.simulation_nodes} 节点 · ${count.exercises} 个练习</span></div></div><div class="about-grid section"><section class="card about-card"><h2>三种自主学法</h2><ul><li><strong>带着事来：</strong>从“遇事随查”写下一步卡住的地方，选一个相近处境，比较三条路径，再回原典核对出处。</li><li><strong>系统观读：</strong>从“原典”读十三篇与重点精读，在白话、作者解释和行动建议之间辨认声部。</li><li><strong>练判断：</strong>用推演逐步比较条件，用多路径练习看每条路的适用条件、代价和改判证据。</li></ul></section><section class="card about-card"><h2>内容声部与证据</h2><p>原文只逐字引用锁定底本；项目白话、精读、情境与行动建议均明确标作作者解释或建议。每条内容保留原典锚点，可从篇章到处境、也可从处境带上下文返回原句。</p><ul><li>内容版本：${esc(p.version)} · ${esc(p.package_id)}</li><li>原文底本：${esc(p.edition_id)} / ${esc(p.source?.base?.base_edition_metadata || '')}</li><li>公开快照：${esc(state.content.releaseId)} · ${esc(state.content.label || '')}</li><li>内容状态：${esc(p.status)}</li></ul></section><section class="card about-card"><h2>推演与练习的边界</h2><p>${esc(p.simulations[0]?.schematic_notice || '')}</p><p>推演状态由初值、固定增量与 0—4 钳制规则确定；全部 16 条选择轨迹都可重放。练习不给情商分、胜负排名或唯一结论，每条反馈都写明新证据如何导致改判。</p></section><section class="card about-card" id="local-data"><h2>学习数据只存当前浏览器</h2><p>本版无需注册或登录。收藏、阅读记录、17—23px 七档字号、推演进度和练习选择只写入当前浏览器的本机存储；没有账号系统、云端同步、第三方统计或广告脚本，也没有把使用数据回传给我们。</p><ul><li>手机、平板和电脑可以分别打开同一个链接自主学习，但各设备保持各自的本机进度。</li><li>换浏览器、换设备或清除本站数据后，原来的收藏与记录不会自动带回。</li><li>无痕窗口关闭后可能清除记录；把页面添加到主屏幕或安装为应用，仍沿用该浏览器中的本机数据。</li><li>首次成功打开后，浏览器会缓存公开内容供离线阅读；内容更新后联网刷新即可取用新版。</li></ul></section><section class="card about-card"><h2>轻量版的内容状态</h2><p>${esc(p.editorial_disposition || '')}</p><ul><li>已完成项目内部的原典校核、三视角编审、结构校验、工程回归和界面走查。</li><li>正式出版级的独立学术签审、版权许可清结与真人学习成效统计，不在本轻量版的完成声明内。</li><li>本版用于自主学习、提前体验和发现问题；如涉及医疗、法律、财务或人身安全，请同时寻求相应专业支持。</li></ul></section></div><div class="notice-warning" style="margin-top:20px"><strong>轻量在线学习版 L1.0 说明</strong>：这是无需登录、数据只留本机的首版在线学习工具，不是可采集学习数据或云端同步的正式发行版。后续若升级为数据化版本，会作为新的明确选择另行提供。</div></div>` };
+  return { title: '版本与边界', html: `<div class="page narrow"><header class="page-head"><p class="eyebrow">关于这本工具书</p><h1 class="page-title">版本与边界</h1><p class="lede">把《孙子兵法》做成一部有事可查、平时可读、拿不准时可以练习判断的工具书。本册只读《孙子兵法》十三篇，不混入《三十六计》。</p></header><div class="stat-grid"><div class="card stat-card"><strong>${count.chapters} 篇</strong><span>${count.original_paragraphs} 段原文与白话</span></div><div class="card stat-card"><strong>${count.close_readings} 则</strong><span>逐句回链的重点精读</span></div><div class="card stat-card"><strong>${count.dilemmas} 境</strong><span>六类各三 · 每条三条条件路径</span></div><div class="card stat-card"><strong>${count.simulations} 组</strong><span>${count.simulation_nodes} 个推演节点 · ${count.exercises} 个练习</span></div></div><div class="about-grid section"><section class="card about-card"><h2>三种用法</h2><ul><li><strong>带着事来：</strong>在“遇事随查”写下一步卡住的地方，选一个相近处境，比较不同路径，再回原典核对出处。</li><li><strong>系统观读：</strong>从“原典”读十三篇与重点精读，分辨原文、白话、作者解释和行动建议。</li><li><strong>练判断：</strong>用推演比较条件，用多路径练习看每条路的适用条件、代价与改判信号。</li></ul></section><section class="card about-card"><h2>原文与解释怎样分开</h2><p>原文逐字依据锁定底本；项目白话、精读、处境、路径与建议均为编者解释，不冒充孙子原话。每项内容保留原典位置，可从篇章到处境，也可带着上下文回到原句。</p><ul><li>原文底本：${esc(p.source?.base?.short_name || p.edition_id)}</li><li>项目白话：新译，不采用现代版权译本</li><li>本册版本：${esc(p.version)}</li></ul></section><section class="card about-card"><h2>推演与练习不是预言</h2><p>${esc(p.simulations[0]?.schematic_notice || '')}</p><p>推演只展示在明示假设、初值和规则下，选择会怎样改变状态；它不估计现实概率，也不能替你作现实决定。练习不排名、不贴人格标签，只说明每条路何时可用、代价是什么、什么新证据值得改判。</p></section><section class="card about-card" id="local-data"><h2>学习数据只存当前浏览器</h2><p>无需注册或登录。收藏、阅读记录、字号、推演进度和练习选择只写入当前浏览器；没有账号系统、云端同步、第三方统计或广告脚本，学习数据不会回传给我们。</p><ul><li>手机、平板和电脑可以打开同一个链接，各设备保持各自的本机进度。</li><li>清除本站数据后，原有收藏与记录不会自动带回；换浏览器或换设备也不会自动迁移。</li><li>普通浏览器首次联网使用后会缓存内容，可供离线阅读；微信内为保持打开和分享流畅，只在使用搜索、栏目等功能时加载相应内容。</li></ul></section><section class="card about-card"><h2>怎样看待这本工具书</h2><p>内容已经过原文核对、编审与多轮使用检查，仍在持续校订。它适合自主学习、查阅和练习判断，不是独立的学术定本，也不替代医疗、法律、财务、劳动或安全方面的专业意见。</p><p>遇到人身危险、严重健康困扰、重大财务或法律问题时，请优先联系正规专业渠道和可信任的人。</p></section></div><div class="notice-warning" style="margin-top:20px"><strong>轻量在线学习版 L1.0 说明</strong>：无需安装和登录，打开链接就能使用。当前版本不建立账号、不做云端同步，也不采集学习行为；以后若提供数据化服务，会作为新的明确选择另行说明。</div></div>` };
 }
 
 // Engagement and actions
@@ -563,7 +563,6 @@ function handleAction(action, target) {
     if (window.confirm('确定清空这台设备上的全部阅读记录吗？收藏不会受影响。')) { state.history = []; writeStored(KEYS.history, state.history); render({ keepScroll: true }); toast('阅读记录已清空。'); }
     return;
   }
-  if (action === 'reload-content') { return reloadContent(); }
   if (action === 'reload-app') { location.reload(); }
 }
 
@@ -578,7 +577,7 @@ document.addEventListener('click', (event) => {
   const example = event.target.closest('[data-search-example]');
   if (example) { navigate(`#/search?q=${encodeURIComponent(example.dataset.searchExample)}`); return; }
   const target = event.target.closest('[data-action]');
-  if (!target || (!app.contains(target) && !target.closest('.update-banner'))) return;
+  if (!target || !app.contains(target)) return;
   handleAction(target.dataset.action, target);
 });
 
@@ -614,63 +613,19 @@ function setContent(content) {
   }));
 }
 
-async function reloadContent() {
-  try {
-    const response = await fetch('./data/content.json', { cache: 'no-store' });
-    const content = await response.json();
-    if (!response.ok || !content.package) throw new Error(content.error || '无法读取已发布内容');
-    setContent(content);
-    state.detectedRelease = null;
-    document.querySelector('.update-banner')?.remove();
-    if (!location.hash) location.hash = '#/';
-    state.route = parseHash();
-    render();
-    toast(`已刷新到 ${content.label || content.releaseId}。`);
-  } catch { toast('当前无法读取最新版本；已保留你正在看的内容。'); }
-}
-
-async function checkForUpdate() {
-  if (document.hidden || !state.content) return;
-  try {
-    const response = await fetch('./data/meta.json', { cache: 'no-store' });
-    if (!response.ok) return;
-    const data = await response.json();
-    if (data.activeReleaseId && data.activeReleaseId !== state.content.releaseId) {
-      state.detectedRelease = data;
-      let banner = document.querySelector('.update-banner');
-      if (!banner) { banner = document.createElement('div'); banner.className = 'update-banner'; banner.setAttribute('role', 'status'); document.body.append(banner); }
-      banner.innerHTML = `<span>内容已更新为 <strong>${esc(data.active?.label || data.activeReleaseId)}</strong>，刷新后阅读。</span><button type="button" class="btn btn-small" data-action="reload-content">刷新阅读</button>`;
-    } else if (state.detectedRelease) { state.detectedRelease = null; document.querySelector('.update-banner')?.remove(); }
-  } catch { /* Offline or server stopped: keep current content. */ }
-}
-
 function showLoadFailure() {
   app.innerHTML = `<div class="boot-screen"><div class="boot-mark" aria-hidden="true">孙子<br>兵法</div><h1 style="font-family:var(--serif)">暂时打不开册页</h1><p style="max-width:30em;text-align:center">请检查网络后重试。首次打开需要联网；成功载入一次后，浏览器会保存离线阅读所需的内容。</p><button type="button" class="btn btn-primary" data-action="reload-app">重新载入</button></div>`;
 }
 
-const LITE_CACHE_RELEASE = 'l1.0.2';
-const LITE_DATA_CACHE = 'sunzi-lite-data-' + LITE_CACHE_RELEASE;
-const LITE_WECHAT = /MicroMessenger/i.test(navigator.userAgent);
-
 async function init() {
   try {
     const response = await fetch('./data/content.json', { cache: 'no-store' });
-    const responseForCache = response.clone();
     const content = await response.json();
     if (!response.ok || !content.package) throw new Error(content.error || 'load failed');
     setContent(content);
     recordVisit();
     render();
     window.__sunziBootCleanup?.();
-    if (!LITE_WECHAT && 'caches' in window) {
-      try {
-        const cache = await caches.open(LITE_DATA_CACHE);
-        await cache.put(new URL('./data/content.json', location.href).href, responseForCache);
-      } catch { /* 浏览器禁用缓存时仍可在线学习。 */ }
-    }
-    if (!LITE_WECHAT && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
-    }
   } catch (error) {
     console.error(error);
     const status = document.getElementById('boot-progress');
