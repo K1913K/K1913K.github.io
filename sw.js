@@ -1,12 +1,12 @@
 /* 孙子兵法 · 遇事不慌｜轻量在线学习版 L1.0：只缓存公开静态资源与学习内容，不接收或上报学习数据。 */
-const RELEASE = 'l1.0.1';
+const RELEASE = 'l1.0.2';
 const SHELL = 'sunzi-lite-shell-' + RELEASE;
 const DATA = 'sunzi-lite-data-' + RELEASE;
-const SHELL_FILES = ['./', './index.html', './app.js?v=l1.0.1', './search-engine.mjs?v=l1.0.1', './icon.svg?v=l1.0.1', './icon-192.png?v=l1.0.1', './icon-512.png?v=l1.0.1', './apple-touch-icon.png?v=l1.0.1', './manifest.webmanifest?v=l1.0.1'];
+const SHELL_FILES = ['./', './index.html', './app.js?v=l1.0.2', './search-engine.mjs?v=l1.0.2', './icon.svg?v=l1.0.2', './icon-192.png?v=l1.0.2', './icon-512.png?v=l1.0.2', './apple-touch-icon.png?v=l1.0.2', './manifest.webmanifest?v=l1.0.2'];
 const absolute = (value) => new URL(value, self.registration.scope).href;
 
 self.addEventListener('install', (event) => {
-  // 完整内容由页面首次成功取得的同一份响应写入 DATA；此处不再重复下载约 1 MB 的内容包。
+  // 完整内容由页面首次成功取得的同一份响应写入 DATA；此处不再重复下载内容包。
   event.waitUntil(caches.open(SHELL).then((cache) => cache.addAll(SHELL_FILES.map(absolute))).then(() => self.skipWaiting()));
 });
 

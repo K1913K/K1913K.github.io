@@ -10,19 +10,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="孙子兵法">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="孙子兵法｜遇事不慌 · 轻量在线学习版">
-  <meta property="og:description" content="有事随查、平时观读、互动练习。无需登录，手机打开即可用，学习数据只存当前浏览器。">
-  <meta property="og:url" content="https://k1913k.github.io/">
-  <meta property="og:image" content="https://k1913k.github.io/icon-512.png?v=l1.0.1">
-  <meta property="og:image:width" content="512"><meta property="og:image:height" content="512">
-  <meta name="twitter:card" content="summary">
   <title>孙子兵法｜遇事不慌 · 轻量在线学习版</title>
-  <link rel="manifest" href="./manifest.webmanifest?v=l1.0.1">
-  <link rel="icon" href="./icon.svg?v=l1.0.1" type="image/svg+xml">
-  <link rel="icon" href="./icon-192.png?v=l1.0.1" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=l1.0.1">
-  <link rel="modulepreload" href="./app.js?v=l1.0.1">
+  <link rel="manifest" href="./manifest.webmanifest?v=l1.0.2">
+  <link rel="icon" href="./icon.svg?v=l1.0.2" type="image/svg+xml">
+  <link rel="icon" href="./icon-192.png?v=l1.0.2" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=l1.0.2">
   <style>:root {
   --paper: #f4efe4;
   --paper-deep: #ebe3d2;
@@ -656,7 +648,6 @@ img, svg { max-width: 100%; }
 /* 快速首屏：完整内容在后台抵达前，先让访问者阅读并使用公开入口。 */
 .boot-progress { position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 90; max-width: calc(100% - 28px); transform: translateX(-50%); padding: 7px 14px; border: 1px solid rgba(234,223,201,.28); border-radius: 999px; background: rgba(37,78,67,.92); color: #fffaf0; font-size: 12px; line-height: 1.45; text-align: center; box-shadow: 0 6px 22px rgba(23,55,47,.18); pointer-events: none; }
 </style>
-  <script type="module" src="./app.js?v=l1.0.1"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">跳到正文</a>
@@ -668,19 +659,42 @@ img, svg { max-width: 100%; }
     (function () {
       var form = document.querySelector('[data-search-form]');
       var status = document.getElementById('boot-progress');
-      function wake() { if (status) status.textContent = '正在载入，准备好后会自动显示这一步…'; }
+      var wechat = /MicroMessenger/i.test(navigator.userAgent);
+      var started = false;
+      var release = 'l1.0.2';
+      function wake(message) { if (status) { status.hidden = false; status.textContent = message || '正在准备完整内容，准备好后会自动打开这一步…'; } }
+      function loadApp() {
+        if (started) return;
+        started = true;
+        import('./app.js?v=' + release).catch(function () { started = false; wake('网络较慢，正在等待内容；可以稍后再次点击重试。'); });
+      }
       function openSearch(value) {
         var q = String(value || '').trim();
         location.hash = '#/search' + (q ? '?q=' + encodeURIComponent(q) : '');
-        wake();
+        wake('正在载入，准备好后会自动显示这一步…'); loadApp();
       }
       if (form) form.addEventListener('submit', function (event) { event.preventDefault(); openSearch(new FormData(form).get('q')); });
-      function example(event) {
-        var button = event.target && event.target.closest ? event.target.closest('[data-search-example]') : null;
-        if (button) openSearch(button.getAttribute('data-search-example'));
+      function intent(event) {
+        var target = event.target;
+        var example = target && target.closest ? target.closest('[data-search-example]') : null;
+        if (example) { openSearch(example.getAttribute('data-search-example')); return; }
+        var action = target && target.closest ? target.closest('[data-action]') : null;
+        if (action) { event.preventDefault(); wake('正在准备完整交互，准备好后请再点一次…'); loadApp(); return; }
+        var link = target && target.closest ? target.closest('a[href^="#/"]') : null;
+        if (link) { wake('正在打开目标页，准备好后会自动显示…'); loadApp(); }
       }
-      document.addEventListener('click', example);
-      window.__sunziBootCleanup = function () { document.removeEventListener('click', example); if (status) status.remove(); };
+      document.addEventListener('click', intent);
+      window.__sunziBootCleanup = function () { document.removeEventListener('click', intent); if (status) status.remove(); };
+      if (wechat) {
+        // 微信内置浏览器只显示静态首页与响应式阅读；不启动后台整包加载或 SW，避免抢占分享。
+        if (status) status.hidden = true;
+        if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(function (items) { items.forEach(function (item) { item.unregister(); }); }).catch(function () {});
+        if ('caches' in window) caches.keys().then(function (keys) { keys.forEach(function (key) { if (key.indexOf('sunzi-lite-') === 0) caches.delete(key); }); }).catch(function () {});
+        if (location.hash && location.hash !== '#/' && location.hash !== '#') { wake(); loadApp(); }
+      } else {
+        // 普通浏览器空闲时预热完整应用和离线能力；此时分享按钮不在场，不干扰微信。
+        setTimeout(function () { if (!started) loadApp(); }, 180);
+      }
     })();
   </script>
 </body>

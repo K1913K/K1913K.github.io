@@ -1,4 +1,4 @@
-import { searchContent, groupSearchByType } from './search-engine.mjs?v=l1.0.1';
+import { searchContent, groupSearchByType } from './search-engine.mjs?v=l1.0.2';
 
 const app = document.querySelector('#app');
 const toastEl = document.querySelector('#toast');
@@ -648,8 +648,9 @@ function showLoadFailure() {
   app.innerHTML = `<div class="boot-screen"><div class="boot-mark" aria-hidden="true">孙子<br>兵法</div><h1 style="font-family:var(--serif)">暂时打不开册页</h1><p style="max-width:30em;text-align:center">请检查网络后重试。首次打开需要联网；成功载入一次后，浏览器会保存离线阅读所需的内容。</p><button type="button" class="btn btn-primary" data-action="reload-app">重新载入</button></div>`;
 }
 
-const LITE_CACHE_RELEASE = 'l1.0.1';
+const LITE_CACHE_RELEASE = 'l1.0.2';
 const LITE_DATA_CACHE = 'sunzi-lite-data-' + LITE_CACHE_RELEASE;
+const LITE_WECHAT = /MicroMessenger/i.test(navigator.userAgent);
 
 async function init() {
   try {
@@ -661,13 +662,13 @@ async function init() {
     recordVisit();
     render();
     window.__sunziBootCleanup?.();
-    if ('caches' in window) {
+    if (!LITE_WECHAT && 'caches' in window) {
       try {
         const cache = await caches.open(LITE_DATA_CACHE);
         await cache.put(new URL('./data/content.json', location.href).href, responseForCache);
       } catch { /* 浏览器禁用缓存时仍可在线学习。 */ }
     }
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    if (!LITE_WECHAT && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {
       navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
     }
   } catch (error) {
